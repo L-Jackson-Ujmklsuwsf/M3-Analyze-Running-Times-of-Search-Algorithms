@@ -1,26 +1,37 @@
-import random
+﻿import random
+import time
 from search_algorithms import recursive_binary_search, iterative_binary_search, sequential_search
 
-# Random list
-arr = [random.randint(1, 100) for _ in range(20)]
+dataSize = [5000, 50000, 100000, 150000, 1000000]
 
-# Chance of 50%
-target = random.choice(arr) if random.random() < 0.5 else 999
+for N in dataSize:
 
-# Binary search sort
-arr = sorted(arr)
+    SumRBS = 0
+    SumIBS = 0
+    SumSeqS = 0
 
-print("Array:", arr)
-print("Target:", target)
+    for _ in range(10):
 
-# Recursive Binary Search
-index = recursive_binary_search(arr, target, 0, len(arr) - 1)
-print("Recursive Binary Search:", index if index != -1 else "Not found")
+        arr = sorted([random.randint(1, 1000000) for _ in range(N)])
+        target = random.randint(1, 1000000)
 
-# Iterative Binary Search
-index = iterative_binary_search(arr, target)
-print("Iterative Binary Search:", index if index != -1 else "Not found")
+        # Recursive Binary Search
+        start = time.perf_counter()
+        recursive_binary_search(arr, target, 0, len(arr) - 1)
+        SumRBS += (time.perf_counter() - start) * 1_000_000
 
-# Sequential Search
-index = sequential_search(arr, target)
-print("Sequential Search:", index if index != -1 else "Not found")
+        # Iterative Binary Search
+        start = time.perf_counter()
+        iterative_binary_search(arr, target)
+        SumIBS += (time.perf_counter() - start) * 1_000_000
+
+        # Sequential Search
+        start = time.perf_counter()
+        sequential_search(arr, target)
+        SumSeqS += (time.perf_counter() - start) * 1_000_000
+
+    print(f"N = {N}")
+    print(f"Average Recursive Binary Search time: {SumRBS / 10:.2f} μs")
+    print(f"Average Iterative Binary Search time: {SumIBS / 10:.2f} μs")
+    print(f"Average Sequential Search time: {SumSeqS / 10:.2f} μs")
+    print()
